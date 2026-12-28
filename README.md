@@ -1,25 +1,24 @@
-# Walid Animation Studio — Phase 2
+# Walid Animation Studio — Phase 3
 
-Décor d’agence de voyages cartoon en 3D et deux personnages originaux : Hajjah et Conseiller. Three.js 0.164.1 et JavaScript, sans serveur applicatif. Les modèles GLB sont stockés dans `assets/` et chargés via GLTFLoader. Tous les éléments sont originaux et le décor n'est pas une reproduction de l'agence réelle.
+Quatre décors cartoon 3D originaux : agence Walid Voyages, aéroport, lobby d’hôtel et cour stylisée de La Mecque. Cinq acteurs GLB avec articulations : Hajjah, Conseiller, Amina (hijab et tenue couvrante), Hadj (qamis, coiffe et barbe), Youssef (voyageur avec sac à dos). Les modèles et lieux sont fictifs/stylisés ; la Kaaba et la mosquée ne constituent pas un relevé architectural.
 
 ## Lancer
 
-Dans GitHub : **Settings → Pages → Deploy from a branch → main → / (root) → Save**. Une fois le déploiement terminé, ouvrez l'URL fournie par GitHub Pages. En local : `python -m http.server 8000` dans le dossier du projet, puis `http://localhost:8000`. Une connexion à jsDelivr et WebGL sont nécessaires. Ne pas ouvrir directement `index.html` via `file://`.
+[Ouvrir le studio](https://boumiza-1.github.io/cartoon/). En local : `python -m http.server 8000`, puis `http://localhost:8000`. Une connexion à jsDelivr et WebGL sont nécessaires. Pour publier depuis le dépôt : Settings → Pages → main → / (root).
 
-## Commandes
+## Choisir un décor et des acteurs
 
-- Glisser : rotation ; molette : zoom ; clic droit : déplacement.
-- Touches 1 à 5 : caméras. Espace : lecture/pause du scénario.
-- Boutons : jour/nuit, rotation automatique, repères et capture PNG.
-- **Lecture** : scène de 20 s, entrée, salut, dialogue mimé, départ vers l'attente. Curseur pour parcourir instantanément la scène ; ↺ pour rejouer.
-- **Hajjah / Conseiller** : mode libre. Choisissez une action ; **Déplacer sur le sol** puis cliquez dans la zone libre pour déplacer un personnage. La marche seule est une animation sur place. Le bouton Assis positionne le personnage à une chaise de consultation.
+1. Décors : choisissez l’un des quatre lieux dans le sélecteur.
+2. Personnages : choisissez un acteur. Le point vert indique sa présence. **Ajouter au décor / Retirer du décor** modifie la distribution du lieu courant sans supprimer le modèle.
+3. Sélectionnez une action ou **Déplacer sur le sol** puis cliquez dans une zone de circulation libre. La marche seule anime sur place. Assis est disponible dans les décors comportant des sièges. Invocation permet le geste de prière.
+4. **Lecture** lance un scénario de 20 secondes propre au décor ; faites glisser le curseur ou rejouez. Les personnages peuvent participer à plusieurs décors. Les distributions sont mémorisées pendant la session ; les positions reviennent à leur disposition initiale à chaque changement de décor.
+5. Glisser pour tourner la caméra, molette pour zoomer, clic droit pour déplacer. Touches 1 à 5 pour les vues, espace pour lecture/pause. PNG capture le rendu.
 
-Les personnages ont des hiérarchies articulées (épaules, coudes, poignets, hanches, genoux, tête, yeux et bouche), sans skinning de haute résolution ni synchronisation labiale audio. Les animations sont procédurales et le parcours libre utilise des limites de circulation simples, pas un moteur de navigation complet. Le dialogue est muet.
+Le déplacement libre utilise des limites et obstacles simples, sans moteur de navigation ou collision entre personnages. Les scénarios sont muets et les gestes procéduraux. Les personnages ont des articulations hiérarchiques, pas un skinning de studio haute résolution. Pas encore d’export vidéo ni de sauvegarde permanente des projets.
 
-## Modèles reproductibles
+## Code et modèles
 
-`assets/generate-models.mjs` contient la modélisation procédurale originale. Pour régénérer les deux GLB avec Node.js : `npm install three@0.164.1` puis `node assets/generate-models.mjs`. Aucun autre package n'est requis.
-
-## Prochaine étape
-
-Améliorer les déformations de vêtements, créer un véritable éditeur de timeline multi-pistes, ajouter des accessoires manipulables et un export vidéo.
+- `index.html` : scène agence, interface, caméra, éclairage, rendu.
+- `sets.js` : autres décors, configurations, positions, scénarios.
+- `characters.js` : chargement GLB, distribution, actions, déplacement et lecture.
+- `assets/` : cinq modèles et `generate-models.mjs` pour les régénérer (`npm install three@0.164.1`, puis `node assets/generate-models.mjs`).
