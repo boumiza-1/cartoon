@@ -1,21 +1,25 @@
-# Walid Animation Studio — Phase 1
+# Walid Animation Studio — Phase 2
 
-Un décor d’agence de voyages cartoon en 3D, créé avec Three.js et JavaScript. Aucun serveur applicatif ni installation requise pour l’utilisateur.
+Décor d’agence de voyages cartoon en 3D et deux personnages originaux : Hajjah et Conseiller. Three.js 0.164.1 et JavaScript, sans serveur applicatif. Les modèles GLB sont stockés dans `assets/` et chargés via GLTFLoader. Tous les éléments sont originaux et le décor n'est pas une reproduction de l'agence réelle.
 
 ## Lancer
 
-Activez **Settings → Pages → Deploy from a branch → main → / (root) → Save** dans GitHub. Une fois le déploiement terminé, ouvrez l’URL indiquée par GitHub Pages. En local, lancez `python -m http.server 8000` depuis le dossier du projet et ouvrez `http://localhost:8000`.
-
-Le navigateur doit prendre en charge WebGL et pouvoir charger Three.js 0.164.1 depuis jsDelivr.
+Dans GitHub : **Settings → Pages → Deploy from a branch → main → / (root) → Save**. Une fois le déploiement terminé, ouvrez l'URL fournie par GitHub Pages. En local : `python -m http.server 8000` dans le dossier du projet, puis `http://localhost:8000`. Une connexion à jsDelivr et WebGL sont nécessaires. Ne pas ouvrir directement `index.html` via `file://`.
 
 ## Commandes
 
 - Glisser : rotation ; molette : zoom ; clic droit : déplacement.
-- Touches 1 à 5 : vues d’ensemble, entrée, réception, attente, dessus.
-- Boutons : jour/nuit, rotation automatique, repères de personnages et capture PNG.
+- Touches 1 à 5 : caméras. Espace : lecture/pause du scénario.
+- Boutons : jour/nuit, rotation automatique, repères et capture PNG.
+- **Lecture** : scène de 20 s, entrée, salut, dialogue mimé, départ vers l'attente. Curseur pour parcourir instantanément la scène ; ↺ pour rejouer.
+- **Hajjah / Conseiller** : mode libre. Choisissez une action ; **Déplacer sur le sol** puis cliquez dans la zone libre pour déplacer un personnage. La marche seule est une animation sur place. Le bouton Assis positionne le personnage à une chaise de consultation.
+
+Les personnages ont des hiérarchies articulées (épaules, coudes, poignets, hanches, genoux, tête, yeux et bouche), sans skinning de haute résolution ni synchronisation labiale audio. Les animations sont procédurales et le parcours libre utilise des limites de circulation simples, pas un moteur de navigation complet. Le dialogue est muet.
+
+## Modèles reproductibles
+
+`assets/generate-models.mjs` contient la modélisation procédurale originale. Pour régénérer les deux GLB avec Node.js : `npm install three@0.164.1` puis `node assets/generate-models.mjs`. Aucun autre package n'est requis.
 
 ## Prochaine étape
 
-Ajouter des personnages GLB avec rig et animations, utiliser les repères d’entrée, accueil, attente et conseiller pour positionner les acteurs, puis créer une timeline et un export vidéo.
-
-Le décor est une interprétation fictive de l’agence, sans reproduction du logo officiel.
+Améliorer les déformations de vêtements, créer un véritable éditeur de timeline multi-pistes, ajouter des accessoires manipulables et un export vidéo.
