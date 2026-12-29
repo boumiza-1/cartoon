@@ -65,3 +65,9 @@ Les limites et obstacles statiques sont approximatifs. Pas de collision complèt
 - `instancing.js` : cache de prototypes et compilateur de lots GPU, avec traitement local des éléments animés.
 - `characters.js` : GLB, distribution, actions, contrôle manuel, navigation et lecture.
 - `assets/` : cinq modèles et `generate-models.mjs` pour les régénérer (`npm install three@0.164.1`, puis `node assets/generate-models.mjs`).
+
+## Director 10 — portrait anatomique Hajjah
+
+Le visage utilise la topologie humaine CC0 de MakeHuman (base.obj et african-female-old.target, explicitement publiés CC0 en septembre 2020). La tête et le haut du cou sont extraits, retopologie subdivisée, puis les rides, teintes, cheveux et foulard sont générés localement. Les commandes existantes animent les yeux, l'ouverture de bouche, le sourire et la tête. Le bouton **Gros plan visage** cadre directement le visage. Le corps et les autres acteurs restent ceux de Director 9. Il s'agit d'un personnage stylisé semi-réaliste, pas d'un scan photoréaliste ni d'une simulation complète de tissu.
+
+Sources CC0 : https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj et https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/targets/macrodetails/african-female-old.target ; https://creativecommons.org/publicdomain/zero/1.0/.
