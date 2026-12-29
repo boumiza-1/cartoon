@@ -1,24 +1,26 @@
-# Walid Animation Studio — Phase 3
+# Walid Animation Studio — Phase 4
 
-Quatre décors cartoon 3D originaux : agence Walid Voyages, aéroport, lobby d’hôtel et cour stylisée de La Mecque. Cinq acteurs GLB avec articulations : Hajjah, Conseiller, Amina (hijab et tenue couvrante), Hadj (qamis, coiffe et barbe), Youssef (voyageur avec sac à dos). Les modèles et lieux sont fictifs/stylisés ; la Kaaba et la mosquée ne constituent pas un relevé architectural.
+Six décors cartoon 3D originaux : agence Walid Voyages, aéroport, lobby d’hôtel, cour stylisée de La Mecque, rue tunisienne avec commerces et voitures, et patio d’une maison tunisienne. Cinq acteurs GLB articulés : Hajjah, Conseiller, Amina, Hadj, Youssef. Les modèles et lieux sont fictifs/stylisés.
 
 ## Lancer
 
-[Ouvrir le studio](https://boumiza-1.github.io/cartoon/). En local : `python -m http.server 8000`, puis `http://localhost:8000`. Une connexion à jsDelivr et WebGL sont nécessaires. Pour publier depuis le dépôt : Settings → Pages → main → / (root).
+[Ouvrir le studio](https://boumiza-1.github.io/cartoon/). En local : `python -m http.server 8000` puis `http://localhost:8000`. Une connexion à jsDelivr et WebGL sont nécessaires. GitHub Pages : main → /.
 
-## Choisir un décor et des acteurs
+## Réaliser un plan en mode libre
 
-1. Décors : choisissez l’un des quatre lieux dans le sélecteur.
-2. Personnages : choisissez un acteur. Le point vert indique sa présence. **Ajouter au décor / Retirer du décor** modifie la distribution du lieu courant sans supprimer le modèle.
-3. Sélectionnez une action ou **Déplacer sur le sol** puis cliquez dans une zone de circulation libre. La marche seule anime sur place. Assis est disponible dans les décors comportant des sièges. Invocation permet le geste de prière.
-4. **Lecture** lance un scénario de 20 secondes propre au décor ; faites glisser le curseur ou rejouez. Les personnages peuvent participer à plusieurs décors. Les distributions sont mémorisées pendant la session ; les positions reviennent à leur disposition initiale à chaque changement de décor.
-5. Glisser pour tourner la caméra, molette pour zoomer, clic droit pour déplacer. Touches 1 à 5 pour les vues, espace pour lecture/pause. PNG capture le rendu.
+1. Sélectionnez un décor. Le mode libre est actif par défaut.
+2. Cliquez directement sur un personnage ou sur son nom. Un point vert indique sa présence. Le cercle bleu sous ses pieds indique la sélection. **Ajouter au décor / Retirer du décor** modifie la distribution.
+3. Maintenez les **flèches**, **ZQSD** (AZERTY), **WASD** (QWERTY) ou le pavé directionnel affiché dans la scène pour marcher. Relâchez pour vous arrêter ; le bouton carré ou Espace arrête le personnage. Les directions sont relatives à la caméra. Cliquez sur le sol pour définir une destination : le trajet contourne les obstacles rectangulaires simples.
+4. Modifiez la vitesse (0,45 à 2,4 m/s), tournez le personnage à gauche/droite, orientez-le face caméra, cadrez-le ou replacez-le au point de départ. Vous pouvez déplacer un personnage, changer de sélection puis animer l’autre.
+5. Choisissez les gestes : repos, marche sur place, salut, parole, écoute, assis (si sièges disponibles), invocation. Un acteur éloigné de sa zone de marche (p. ex. assis) est repositionné avant de se déplacer.
+6. **Démo** lance le scénario automatique de 20 secondes (les positions manuelles sont remplacées). Cliquez sur un acteur pour reprendre le mode libre. Les distributions sont conservées pendant la session, pas les positions lors d’un changement de décor.
+7. Glissez pour tourner la caméra, molette pour zoomer, clic droit pour déplacer la caméra. Touches 1 à 5 pour les vues. PNG capture le rendu.
 
-Le déplacement libre utilise des limites et obstacles simples, sans moteur de navigation ou collision entre personnages. Les scénarios sont muets et les gestes procéduraux. Les personnages ont des articulations hiérarchiques, pas un skinning de studio haute résolution. Pas encore d’export vidéo ni de sauvegarde permanente des projets.
+Les limites et obstacles statiques sont approximatifs. Pas de collision entre personnages, pas de navigation sur relief, d’enregistrement de la chorégraphie manuelle ni d’export vidéo. Les gestes procéduraux sont muets et les modèles sont articulés hiérarchiquement.
 
 ## Code et modèles
 
 - `index.html` : scène agence, interface, caméra, éclairage, rendu.
-- `sets.js` : autres décors, configurations, positions, scénarios.
-- `characters.js` : chargement GLB, distribution, actions, déplacement et lecture.
+- `sets.js` : cinq autres décors, configurations, positions, scénarios.
+- `characters.js` : GLB, distribution, actions, contrôle manuel, navigation et lecture.
 - `assets/` : cinq modèles et `generate-models.mjs` pour les régénérer (`npm install three@0.164.1`, puis `node assets/generate-models.mjs`).
