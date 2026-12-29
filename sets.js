@@ -1,13 +1,14 @@
 import * as T from 'three';
+import {sharedGeometry,unitBox,cylinder,sphereGeometry} from './instancing.js';
 // Original travelling sets; all are real 3D geometry and use the same floor coordinate system.
 const M=(c,r=.76,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const white=M('#f7f5ec'),navy=M('#204553'),blue=M('#49aae3'),gold=M('#c8a363',.5,.25),green=M('#9ab66c'),wood=M('#bc8a60'),cream=M('#e6d9be'),glass=M('#92c2d4',.3),dark=M('#273b43'),silver=M('#a8b6b6',.45,.3);
 function add(p,geo,mat,x,y,z){let o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function box(p,x,y,z,w,h,d,m){return add(p,new T.BoxGeometry(w,h,d),m,x,y,z)}
-function cyl(p,x,y,z,r1,r2,h,m,seg=32){return add(p,new T.CylinderGeometry(r1,r2,h,seg),m,x,y,z)}
-function sphere(p,x,y,z,w,h,d,m){let o=add(p,new T.SphereGeometry(1,22,15),m,x,y,z);o.scale.set(w,h,d);return o}
+function box(p,x,y,z,w,h,d,m){let o=add(p,unitBox(),m,x,y,z);o.scale.set(w,h,d);return o}
+function cyl(p,x,y,z,r1,r2,h,m,seg=32){return add(p,cylinder(r1,r2,h,seg),m,x,y,z)}
+function sphere(p,x,y,z,w,h,d,m){let o=add(p,sphereGeometry(22,15),m,x,y,z);o.scale.set(w,h,d);return o}
 function group(p,x=0,y=0,z=0){let o=new T.Group();o.position.set(x,y,z);p.add(o);return o}
-function round(p,x,y,z,w,h,d,r,m){let s=new T.Shape(),a=w/2,b=h/2;r=Math.min(r,a,b);s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);let geo=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2,curveSegments:10});geo.translate(0,0,-d/2);return add(p,geo,m,x,y,z)}
+function round(p,x,y,z,w,h,d,r,m){r=Math.min(r,w/2,h/2);let geo=sharedGeometry('round-set',[w,h,d,r],()=>{let s=new T.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);let g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2,curveSegments:10});g.translate(0,0,-d/2);return g});return add(p,geo,m,x,y,z)}
 function base(p,color,edge,w=14,d=10.4){box(p,0,-.14,0,w,.28,d,M(color));box(p,0,-.35,0,w+.3,.18,d+.3,M(edge));}
 function tile(p,w,d,step,color){let m=M(color);for(let x=-w/2;x<=w/2+.01;x+=step)box(p,x,.012,0,.014,.008,d,m);for(let z=-d/2;z<=d/2+.01;z+=step)box(p,0,.012,z,w,.008,.014,m)}
 function canvas(p,w,h,x,y,z,draw){let c=document.createElement('canvas');c.width=1024;c.height=512;let ctx=c.getContext('2d');draw(ctx,c.width,c.height);let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let o=add(p,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),x,y,z);o.castShadow=false;return o}
