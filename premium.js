@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {unitBox,sharedGeometry} from './instancing.js?v=20261229-premium2';
+import {unitBox,sharedGeometry} from './instancing.js?v=20261229-interactive8';
 
 // Original, reproducible Mediterranean alley built from real geometry.
 function rng(seed=12702){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
@@ -44,16 +44,33 @@ function vine(p,x,z,side){let trunk=mat('#655242'),leaves=[],flowers=[],r=rng(Ma
  }foliage(p,leaves);foliage(p,flowers,true)}
 function shrub(p,x,z,s=1){pot(p,x,z,s);let leaves=[],r=rng(Math.round((x+5)*323+z*55));for(let i=0;i<155;i++){let a=r()*Math.PI*2,u=r(),h=.62+u*.8,rad=(.12+.29*Math.sin(u*Math.PI))*s;leaves.push({p:[x+Math.cos(a)*rad*r(),h*s,z+Math.sin(a)*rad*r()],s:(.10+r()*.11)*s,rx:r()*6.28,ry:r()*6.28,rz:r()*6.28,color:['#3f683e','#6d8b4d','#496c44'][Math.floor(r()*3)]})}foliage(p,leaves)}
 export function buildPremium(p){
- const wall=plaster(),wood=woodmat(),floor=stones();p.userData.wetMaterials=[floor];p.userData.weatherBounds={x:3.0,z:7.2};p.userData.outdoor=true;
+ const wall=plaster(),wood=woodmat(),floor=stones();p.userData.wetMaterials=[floor];p.userData.weatherBounds={x:5.1,z:12.0,centerZ:-4.7};p.userData.outdoor=true;
  box(p,0,-.18,0,7,.34,15.7,mat('#626965'));let ground=mesh(p,new T.PlaneGeometry(6.1,15.4),floor,0,.005,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
  for(let side of [-1,1])for(let i=0;i<3;i++){let z=4.9-i*4.95,h=4.8+(i%2)*.65;let g=group(p,side*3.12,0,z);g.rotation.y=side===-1?Math.PI/2:-Math.PI/2;box(g,0,h/2,0,4.98,h,.70,wall);box(g,0,h+.04,.04,5.04,.14,.90,mat('#e5ded0'));box(g,0,.13,.39,4.98,.24,.08,sand);
  let dx=i%2?.9:-.8;door(g,dx,0,.36,1.08,2.34,wood);grille(g,-dx,3.61,.42,1.08,1.34);grille(g,dx,3.65,.42,.96,1.19);lantern(g,dx+1.0,2.65,.44);
  }
  archway(p,2.78,wall);archway(p,-3.95,wall);
- let back=group(p,0,0,-7.5);box(back,0,2.5,0,6.1,5,.6,wall);door(back,0,0,.32,1.6,2.75,wood);grille(back,-1.64,3.65,.38,1.1,1.2);grille(back,1.64,3.65,.38,1.1,1.2);
+ // Real opening through the rear wall. The hinge remains independent of static GPU batches.
+ let back=group(p,0,0,-7.5),openW=1.68,openH=2.75,r=openW/2,cy=openH-r;
+ let archWall=new T.Shape();archWall.moveTo(-3.05,0);archWall.lineTo(-r,0);archWall.lineTo(-r,cy);for(let i=1;i<=36;i++){let a=Math.PI-i*Math.PI/36;archWall.lineTo(r*Math.cos(a),cy+r*Math.sin(a))}archWall.lineTo(r,0);archWall.lineTo(3.05,0);archWall.lineTo(3.05,5);archWall.lineTo(-3.05,5);archWall.closePath();mesh(back,new T.ExtrudeGeometry(archWall,{depth:.58,bevelEnabled:false}),wall,0,0,-.29);
+ const hinge=group(back,-r,0,.31);
+ archPanel(hinge,openW-.035,openH-.025,.12,wood,r,0,0);for(let i=-1;i<=1;i++){let x=r+i*.42;for(let j=0;j<3;j++){let yy=.53+j*.53;ring(hinge,x,yy,.15,.13,iron);ring(hinge,x,yy,.165,.047,brass)}}
+ ring(hinge,1.38,1.03,.18,.075,brass);box(hinge,1.38,1.15,.15,.09,.10,.06,brass);grille(back,-1.64,3.65,.38,1.1,1.2);grille(back,1.64,3.65,.38,1.1,1.2);
+ p.userData.animated=[hinge];p.userData.door={hinge,open:false,amount:0,front:[.30,-6.64],back:[.30,-8.16],wallZ:-7.5};
+ // A larger connected courtyard beyond the working door, with furniture and a fountain.
+ box(p,0,-.16,-12.1,10.4,.32,9.45,mat('#676d66'));let patioGround=mesh(p,new T.PlaneGeometry(10.1,9.35),floor,0,.007,-12.1);patioGround.rotation.x=-Math.PI/2;patioGround.castShadow=false;
+ for(let x of [-5.13,5.13]){let fac=group(p,x,0,-12.15);fac.rotation.y=x<0?Math.PI/2:-Math.PI/2;box(fac,0,1.95,0,9.35,3.9,.46,wall);for(let z of [-2.7,2.7]){door(fac,z,0,.26,1.13,2.43,wood);grille(fac,z,3.11,.31,.97,1.12)}box(fac,0,3.94,0,9.4,.15,.68,sand)}
+ let far=group(p,0,0,-16.92);box(far,0,2.05,0,10.3,4.1,.48,wall);door(far,0,0,.28,1.5,2.6,wood);grille(far,-2.8,2.32,.29,1.27,1.64);grille(far,2.8,2.32,.29,1.27,1.64);
+ for(let x of [-4.88,4.88])box(p,x,1.6,-7.5,3.25,3.2,.54,wall);
+ // Seats face the open courtyard, with independent places for a group.
+ function bench(x,z,yaw){let g=group(p,x,0,z);g.rotation.y=yaw;let seat=mat('#a58a67',.65);for(let j=0;j<4;j++)box(g,0,.47,-.22+j*.15,2.3,.085,.13,seat);for(let k of [-.93,.93]){box(g,k,.23,0,.11,.43,.48,iron);line(g,[k,.46,-.25],[k,1.04,-.31],.045,iron)}for(let j=0;j<3;j++)box(g,0,.64+j*.15,-.29,2.30,.12,.08,seat);for(let k of [-1.06,1.06]){line(g,[k,.49,0],[k,.74,0],.034,iron);line(g,[k,.74,0],[k,.74,-.30],.034,iron)}}
+ bench(-3.15,-12.6,Math.PI/2);bench(3.18,-12.6,-Math.PI/2);
+ let fountain=group(p,0,0,-14.35);let bowl=mesh(fountain,new T.CylinderGeometry(.87,.75,.37,32),sand,0,.19,0);mesh(fountain,new T.CylinderGeometry(.77,.77,.035,32),mat('#6a9eac',.19,.25),0,.39,0);mesh(fountain,new T.CylinderGeometry(.18,.39,.64,24),sand,0,.57,0);mesh(fountain,new T.CylinderGeometry(.43,.23,.12,24),sand,0,.94,0);mesh(fountain,new T.CylinderGeometry(.37,.37,.03,24),mat('#92c2cb',.22,.17),0,1.02,0);
+ for(let [x,z,ss] of [[-4.5,-9.0,1.15],[4.48,-9.0,1.15],[-4.52,-15.8,.95],[4.52,-15.8,.95],[-2.7,-16.15,1.0],[2.7,-16.15,1.0]])shrub(p,x,z,ss);
+ vine(p,-4.6,-10.1,1);vine(p,4.6,-15.1,-1);
  // Stone staircase on the right, outside the main pedestrian lane.
  for(let i=0;i<13;i++){let h=(i+1)*.14;box(p,2.45,h/2,1.65-i*.255,1.03,h,.265,sand);let z=1.65-i*.255;line(p,[1.89,h,z],[1.89,h+.68,z],.027,iron);if(i>0)line(p,[1.89,h-.14+.68,z+.255],[1.89,h+.68,z],.034,iron)}
- box(p,2.45,.92,-1.95,1.03,1.84,.45,sand);line(p,[1.89,1.82,-1.42],[1.89,2.42,-2.15],.033,iron);
+ box(p,2.45,.92,-1.95,1.03,1.84,.82,sand);let upper=group(p,2.96,1.84,-1.94);upper.rotation.y=-Math.PI/2;door(upper,0,0,0,.80,1.76,wood);line(p,[1.89,1.82,-1.42],[1.89,2.42,-2.15],.033,iron);
  for(let [x,z,s] of [[-2.48,5.2,1.12],[2.57,4.6,.88],[-2.53,.35,.95],[-2.58,-2.0,.78],[2.48,-3.0,1.05],[-2.55,-5.3,.98],[2.37,-6.2,.86]])shrub(p,x,z,s);
  vine(p,-2.51,4.55,1);vine(p,2.6,-3.1,-1);vine(p,-2.56,-.8,1);
  // Terra-cotta jars and tiny ornamental paving at the foot of the walls.

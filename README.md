@@ -1,4 +1,4 @@
-# Walid Animation Studio — Phase 6
+# Walid Animation Studio — Phase 8
 
 Sept décors 3D originaux : agence Walid Voyages, aéroport, lobby d’hôtel, cour stylisée de La Mecque, rue tunisienne avec commerces et voitures, patio d’une maison tunisienne, et ruelle Premium inspirée de Sidi Bou Saïd. Cinq acteurs GLB articulés : Hajjah, Conseiller, Amina, Hadj, Youssef. Les modèles et lieux sont fictifs/stylisés.
 
@@ -26,9 +26,9 @@ Résultats structurels mesurés sur les six décors initiaux (sans acteurs, écl
 
 ## Ruelle Premium et météo
 
-[Ouvrir directement la ruelle](https://boumiza-1.github.io/cartoon/?scene=premium). Original 3D inspiré de l'architecture tunisienne : murs texturés avec relief, pavage irrégulier, arcades en pierre, portes bleues ouvragées, grilles métalliques, escalier, pots, bougainvilliers. Les textures sont générées procéduralement, les 3338 éléments de feuillage/fleurs utilisent des instances GPU. Les pièces répétées de la ruelle sont compilées de 712 meshes en 135 meshes/lots (les instances de feuillage sont déjà comptées sous forme de lots).
+[Ouvrir directement la ruelle](https://boumiza-1.github.io/cartoon/?scene=premium). Original 3D inspiré de l'architecture tunisienne : murs texturés avec relief, pavage irrégulier, arcades en pierre, portes bleues ouvragées, grilles métalliques, escalier, pots, bougainvilliers. Les textures sont générées procéduralement, les milliers d’éléments de feuillage/fleurs utilisent des instances GPU. Les pièces répétées sont compilées en lots ; la porte mobile conserve son propre repère de transformation.
 
-Le bouton **Pluie** est disponible dans la ruelle Premium, la rue et le patio. La ruelle Premium est le décor ouvert par défaut et démarre sous la pluie : 1450 gouttes animées en espace 3D, cercles d'impact, éclairage et brouillard modifiés, matériaux humides avec rugosité variable, et une flaque avec réflexion planaire réactive à la caméra. On peut désactiver la pluie ou changer jour/nuit. Les personnages peuvent marcher dans l'allée ; l'escalier reste un élément de décor non navigable. Le rendu est une interprétation 3D procédurale, non une reproduction de la photo de référence. Il n'y a pas de simulation physique de l'eau ni de collision pluie/architecture ou de son. Les performances WebGL dépendent du matériel.
+Le bouton **Pluie** est disponible dans la ruelle Premium, la rue et le patio. La ruelle Premium est le décor ouvert par défaut et démarre sous la pluie : 1450 gouttes animées en espace 3D, cercles d'impact, éclairage et brouillard modifiés, matériaux humides avec rugosité variable, et une flaque avec réflexion planaire réactive à la caméra. On peut désactiver la pluie ou changer jour/nuit. Les personnages peuvent marcher dans l’allée, traverser la porte à charnière réelle quand elle est ouverte, monter et descendre les marches (hauteur réelle programmée), puis entrer dans un patio d’environ 10 × 9 m avec fontaine et bancs. Les boutons **Frapper à la porte** et **Ouvrir / Fermer la porte** déplacent le personnage jusqu’au seuil et déclenchent une animation du bras. **Monter / descendre** mène au pied ou au palier de l’escalier. **Sélection multiple** sélectionne les deux premiers acteurs présents ; cliquez sur les noms pour ajuster le groupe. Les flèches, les clics sol, les gestes et **Assis** s’appliquent à la sélection ; les acteurs se dirigent vers des sièges distincts, en privilégiant le même banc. Les contrôles de caméra proposent l’escalier, la porte, le patio et la vue du dessus. Les portes décoratives secondaires ne sont pas interactives. Le rendu est une interprétation 3D procédurale, non une reproduction de la photo de référence. Il n'y a pas de simulation physique de l'eau ni de collision pluie/architecture ou de son. Les performances WebGL dépendent du matériel.
 
 ## Réaliser un plan en mode libre
 
@@ -40,7 +40,7 @@ Le bouton **Pluie** est disponible dans la ruelle Premium, la rue et le patio. L
 6. **Démo** lance le scénario automatique de 20 secondes (les positions manuelles sont remplacées). Cliquez sur un acteur pour reprendre le mode libre. Les distributions sont conservées pendant la session, pas les positions lors d’un changement de décor.
 7. Glissez pour tourner la caméra, molette pour zoomer, clic droit pour déplacer la caméra. Touches 1 à 5 pour les vues. PNG capture le rendu.
 
-Les limites et obstacles statiques sont approximatifs. Pas de collision entre personnages, pas de navigation sur relief, d’enregistrement de la chorégraphie manuelle ni d’export vidéo. Les gestes procéduraux sont muets et les modèles sont articulés hiérarchiquement.
+Les limites et obstacles statiques sont approximatifs. Pas de collision complète entre personnages ; hauteur de l’escalier Premium programmée (pas de moteur physique intégral), pas d’enregistrement de la chorégraphie manuelle ni d’export vidéo. Les gestes procéduraux sont muets et les modèles sont articulés hiérarchiquement.
 
 ## Code et modèles
 
