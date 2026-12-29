@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {unitBox,sharedGeometry} from './instancing.js?v=20261229-interactive8';
+import {unitBox,sharedGeometry} from './instancing.js?v=20261229-director9';
 
 // Original, reproducible Mediterranean alley built from real geometry.
 function rng(seed=12702){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}

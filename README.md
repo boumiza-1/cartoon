@@ -1,4 +1,4 @@
-# Walid Animation Studio — Phase 8
+# Walid Animation Studio — Phase 9 — Director
 
 Sept décors 3D originaux : agence Walid Voyages, aéroport, lobby d’hôtel, cour stylisée de La Mecque, rue tunisienne avec commerces et voitures, patio d’une maison tunisienne, et ruelle Premium inspirée de Sidi Bou Saïd. Cinq acteurs GLB articulés : Hajjah, Conseiller, Amina, Hadj, Youssef. Les modèles et lieux sont fictifs/stylisés.
 
@@ -30,6 +30,17 @@ Résultats structurels mesurés sur les six décors initiaux (sans acteurs, écl
 
 Le bouton **Pluie** est disponible dans la ruelle Premium, la rue et le patio. La ruelle Premium est le décor ouvert par défaut et démarre sous la pluie : 1450 gouttes animées en espace 3D, cercles d'impact, éclairage et brouillard modifiés, matériaux humides avec rugosité variable, et une flaque avec réflexion planaire réactive à la caméra. On peut désactiver la pluie ou changer jour/nuit. Les personnages peuvent marcher dans l’allée, traverser la porte à charnière réelle quand elle est ouverte, monter et descendre les marches (hauteur réelle programmée), puis entrer dans un patio d’environ 10 × 9 m avec fontaine et bancs. Les boutons **Frapper à la porte** et **Ouvrir / Fermer la porte** déplacent le personnage jusqu’au seuil et déclenchent une animation du bras. **Monter / descendre** mène au pied ou au palier de l’escalier. **Sélection multiple** sélectionne les deux premiers acteurs présents ; cliquez sur les noms pour ajuster le groupe. Les flèches, les clics sol, les gestes et **Assis** s’appliquent à la sélection ; les acteurs se dirigent vers des sièges distincts, en privilégiant le même banc. Les contrôles de caméra proposent l’escalier, la porte, le patio et la vue du dessus. Les portes décoratives secondaires ne sont pas interactives. Le rendu est une interprétation 3D procédurale, non une reproduction de la photo de référence. Il n'y a pas de simulation physique de l'eau ni de collision pluie/architecture ou de son. Les performances WebGL dépendent du matériel.
 
+## Director : réaliser une prise
+
+Le bouton **Studio** ouvre la Timeline, le Rigging et la capture. Les actions de la version précédente restent disponibles.
+
+- **Timeline** : cliquez sur Enregistrer, déplacez les acteurs, changez les poses, le cadrage, les gestes, la porte et la météo, puis arrêtez. Les matrices des cinq acteurs et leurs articulations, la caméra et l'état de la scène sont échantillonnés à 10 Hz pendant 90 secondes au maximum. Lecture et interpolation quaternionique des rotations ; **Mode libre** revient aux commandes du studio.
+- **Images clés** : posez les acteurs/caméra, choisissez un instant et une piste (tout, acteur sélectionné ou caméra), puis cliquez sur + Clé. Plusieurs clés sont interpolées. Les prises appartiennent au décor actuel. JSON permet d'enregistrer puis de réimporter la prise ; WebM capture la vidéo en temps réel, sans audio, avec MediaRecorder si le navigateur le permet.
+- **Rigging** : choisissez l'acteur puis une articulation et ses rotations locales X/Y/Z. Commandes bouche, sourire, clignement et sourcils. Les matériaux ont une microtexture de peau et un réglage de réflectance des yeux. **IK** : activez la main gauche/droite et réglez sa cible XYZ dans l'espace du personnage. Un solveur analytique à deux segments calcule l'épaule et le coude ; les poignées de porte utilisent ce solveur pendant l'interaction. Les gestes libres ont une transition courte entre poses.
+- **Mocap** : cliquez Activer la caméra et autorisez le flux vidéo. MediaPipe Tasks Vision 0.10.14 (modèles Pose/Face Landmarker téléchargés à la demande) calcule les points du corps et du visage **dans le navigateur** ; la caméra n'est pas envoyée à un serveur et aucun audio n'est demandé. Le suivi est limité à un acteur sélectionné et aux directions des membres, ainsi qu'aux commandes faciales disponibles. Enregistrez dans Timeline pour conserver la capture. Le bouton Arrêter coupe la caméra. Le suivi avec une vraie webcam nécessite un essai sur un appareil compatible.
+
+Les GLB existants sont des maillages articulés hiérarchiquement, et non des personnages photoréalistes avec peau skinnée, poids de déformation et véritables 52 morph targets. La capture de mouvement est une première version de retargeting, sans calibration de hauteur, déplacement racine ni correction de contact des pieds. Blender/Rigify et Mixamo restent des pistes pour importer plus tard des personnages et clips professionnels ; aucune dépendance à Higgsfield ou Google Flow. Le rendu WebM dépend de WebGL, des codecs et de la puissance du navigateur.
+
 ## Réaliser un plan en mode libre
 
 1. Sélectionnez un décor. Le mode libre est actif par défaut.
@@ -48,6 +59,9 @@ Les limites et obstacles statiques sont approximatifs. Pas de collision complèt
 - `sets.js` : cinq autres décors, configurations, positions, scénarios.
 - `premium.js` : ruelle détaillée, textures et végétation procédurales.
 - `weather.js` : pluie, impacts, flaque et transition d’humidité.
+- `studio.js` : Timeline, capture, images clés, export et commandes du réalisateur.
+- `rig-tools.js` : cinématique inverse et retargeting.
+- `mocap.js` : suivi caméra facultatif.
 - `instancing.js` : cache de prototypes et compilateur de lots GPU, avec traitement local des éléments animés.
 - `characters.js` : GLB, distribution, actions, contrôle manuel, navigation et lecture.
 - `assets/` : cinq modèles et `generate-models.mjs` pour les régénérer (`npm install three@0.164.1`, puis `node assets/generate-models.mjs`).

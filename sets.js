@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {sharedGeometry,unitBox,cylinder,sphereGeometry} from './instancing.js?v=20261229-interactive8';
-import {buildPremium} from './premium.js?v=20261229-interactive8';
+import {sharedGeometry,unitBox,cylinder,sphereGeometry} from './instancing.js?v=20261229-director9';
+import {buildPremium} from './premium.js?v=20261229-director9';
 // Original travelling sets; all are real 3D geometry and use the same floor coordinate system.
 const M=(c,r=.76,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const white=M('#f7f5ec'),navy=M('#204553'),blue=M('#49aae3'),gold=M('#c8a363',.5,.25),green=M('#9ab66c'),wood=M('#bc8a60'),cream=M('#e6d9be'),glass=M('#92c2d4',.3),dark=M('#273b43'),silver=M('#a8b6b6',.45,.3);
