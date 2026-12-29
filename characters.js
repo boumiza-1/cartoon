@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
-import {SCENES} from './sets.js';
+import {SCENES} from './sets.js?v=20261229-premium2';
 const duration=20;
 const names={mother:'Hajjah',employee:'Conseiller',woman:'Amina',hadj:'Hadj',youth:'Youssef'};
 const files={mother:'assets/hajjah.glb',employee:'assets/conseiller.glb',woman:'assets/amina.glb',hadj:'assets/hadj.glb',youth:'assets/youssef.glb'};
@@ -27,7 +27,7 @@ function pose(a,kind,t,energy=1){let j=a.rig,r=a.rest;for(let name of joints){j[
 function position(a,x,z,yaw){a.model.position.set(x,0,z);a.model.rotation.y=yaw;a.heading=yaw;}
 export async function installActors({room,camera,renderer,view,poseCamera,focusActor,sceneId='agency'}){
  const $=id=>document.getElementById(id),status=$('actorStatus'),loader=new GLTFLoader();
- const actors=Object.fromEntries(await Promise.all(Object.entries(files).map(async([id,file])=>[id,actor(await loader.loadAsync(new URL(file,document.baseURI).href),id)])));
+ const actors=Object.fromEntries(await Promise.all(Object.entries(files).map(async([id,file])=>[id,actor(await loader.loadAsync(new URL(file+'?v=20261229-premium2',document.baseURI).href),id)])));
  Object.values(actors).forEach(a=>room.add(a.model));
  const castByScene=Object.fromEntries(Object.entries(SCENES).map(([id,cfg])=>[id,new Set(cfg.cast)]));let current=sceneId,cfg=SCENES[current],cast=castByScene[current];
  let playing=false,demo=false,time=0,last=performance.now(),selected=cfg.leads[0],moveMode=true;
