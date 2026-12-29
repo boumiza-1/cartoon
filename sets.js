@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {sharedGeometry,unitBox,cylinder,sphereGeometry} from './instancing.js';
+import {buildPremium} from './premium.js';
 // Original travelling sets; all are real 3D geometry and use the same floor coordinate system.
 const M=(c,r=.76,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const white=M('#f7f5ec'),navy=M('#204553'),blue=M('#49aae3'),gold=M('#c8a363',.5,.25),green=M('#9ab66c'),wood=M('#bc8a60'),cream=M('#e6d9be'),glass=M('#92c2d4',.3),dark=M('#273b43'),silver=M('#a8b6b6',.45,.3);
@@ -9,7 +10,7 @@ function cyl(p,x,y,z,r1,r2,h,m,seg=32){return add(p,cylinder(r1,r2,h,seg),m,x,y,
 function sphere(p,x,y,z,w,h,d,m){let o=add(p,sphereGeometry(22,15),m,x,y,z);o.scale.set(w,h,d);return o}
 function group(p,x=0,y=0,z=0){let o=new T.Group();o.position.set(x,y,z);p.add(o);return o}
 function round(p,x,y,z,w,h,d,r,m){r=Math.min(r,w/2,h/2);let geo=sharedGeometry('round-set',[w,h,d,r],()=>{let s=new T.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);let g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2,curveSegments:10});g.translate(0,0,-d/2);return g});return add(p,geo,m,x,y,z)}
-function base(p,color,edge,w=14,d=10.4){box(p,0,-.14,0,w,.28,d,M(color));box(p,0,-.35,0,w+.3,.18,d+.3,M(edge));}
+function base(p,color,edge,w=14,d=10.4){let ground=box(p,0,-.14,0,w,.28,d,M(color));box(p,0,-.35,0,w+.3,.18,d+.3,M(edge));return ground;}
 function tile(p,w,d,step,color){let m=M(color);for(let x=-w/2;x<=w/2+.01;x+=step)box(p,x,.012,0,.014,.008,d,m);for(let z=-d/2;z<=d/2+.01;z+=step)box(p,0,.012,z,w,.008,.014,m)}
 function canvas(p,w,h,x,y,z,draw){let c=document.createElement('canvas');c.width=1024;c.height=512;let ctx=c.getContext('2d');draw(ctx,c.width,c.height);let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let o=add(p,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),x,y,z);o.castShadow=false;return o}
 function sign(p,x,y,z,w,h,a,b,bg='#173f51'){return canvas(p,w,h,x,y,z,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle='#fffdf4';c.font='bold 86px Arial';c.textAlign='center';c.fillText(a,W/2,H*.43);c.font='43px Arial';c.fillStyle='#cbe2d4';c.fillText(b,W/2,H*.76)})}
@@ -50,7 +51,7 @@ function mecca(p){base(p,'#f0eee3','#cbbfa5');tile(p,14,10.4,1.3,'#dcd7c8');
 // A Tunisian-inspired neighbourhood: white plaster, blue shutters, a travel storefront,
 // pavement, crosswalk and parked vehicles. All props are original geometry.
 function street(p){
- base(p,'#626b73','#8c9a9b',14,10.4);
+ p.userData.outdoor=true;p.userData.wetMaterials=[base(p,'#626b73','#8c9a9b',14,10.4).material];
  const pavement=M('#d9c9ae'),curb=M('#f0dfc0'),road=M('#636b71'),plaster=M('#f7f0df'),shutter=M('#387ca7'),coral=M('#c4846b');
  box(p,0,.019,-3.55,14,.038,3.3,pavement);box(p,0,.019,4.42,14,.038,1.56,pavement);
  for(let x=-6.8;x<7;x+=.65){box(p,x,.035,-1.9,.59,.07,.16,curb);box(p,x,.035,3.64,.59,.07,.16,curb)}
@@ -73,7 +74,7 @@ function street(p){
  car(-4.65,2.55,M('#d99b68'));car(5.05,2.55,M('#5794b1'));
 }
 function home(p){
- base(p,'#eadbc2','#b3a18a');tile(p,14,10.4,1.4,'#d2c5af');
+ p.userData.outdoor=true;p.userData.wetMaterials=[base(p,'#eadbc2','#b3a18a').material];tile(p,14,10.4,1.4,'#d2c5af');
  box(p,0,2,-5.02,14,4,.34,M('#f3e8d4'));box(p,-6.85,1.3,0,.25,2.6,10.1,M('#e2d5bb'));
  const shutters=M('#397c99'),wall=M('#f9f2e4');
  round(p,-.25,1.34,-4.79,1.65,2.64,.13,.5,shutters);round(p,-.25,1.28,-4.68,1.33,2.36,.065,.43,M('#235c78'));sphere(p,.25,1.12,-4.6,.07,.07,.045,gold);
@@ -92,6 +93,8 @@ export const SCENES={
  mecca:{title:'La Mecque',subtitle:'Cour de la Grande Mosquée · décor stylisé',number:'04',bounds:{minX:-5.65,maxX:5.65,minZ:-4.3,maxZ:4.65},blocked:[[-2.2,2.2,-4.3,-.6]],seats:[],cast:['mother','woman','hadj'],spawn:{mother:[-.9,4.1,Math.PI],woman:[.9,3.8,Math.PI],hadj:[3.1,2.45,Math.PI],employee:[-3.1,3.1,Math.PI],youth:[3.8,3.7,Math.PI]},leads:['mother','woman'],route:[[-.9,4.1],[-.9,.65],[.9,3.8],[.9,.65],[-.9,1.25]],labels:['Arrivée dans la cour','Découverte de la Kaaba','Moment de recueillement','Invocations','Un moment de gratitude'],camera:{overview:{p:[12,10.3,16.5],t:[0,1.4,-.4]},entry:{p:[0,2.5,5.1],t:[0,1.65,-2.45]},desk:{p:[5.3,3.5,2.4],t:[0,1.5,-2.1]},lounge:{p:[-5.6,3.4,4.2],t:[0,1.4,-1.5]},actors:{p:[5.4,3.6,6.6],t:[0,1.55,-.8]}}},
  street:{title:'Rue tunisienne',subtitle:'Quartier · devant l’agence',number:'05',bounds:{minX:-6.6,maxX:6.6,minZ:-2.75,maxZ:4.75},blocked:[[-6.6,-5.75,-2.75,-2.2],[1.45,2.2,-2.75,-2.27],[5.85,6.6,-2.75,-2.2],[-6.05,-3.24,1.85,3.23],[3.65,6.45,1.85,3.23],[-3.47,-3.03,-2.26,-1.80],[5.35,5.85,-2.26,-1.80]],seats:[],cast:['mother','woman','youth'],spawn:{mother:[-1.8,4.2,Math.PI],woman:[-.2,-2.5,0],youth:[-2.5,1.5,Math.PI/2],hadj:[.9,4.1,Math.PI],employee:[-.75,-2.5,0]},leads:['mother','woman'],route:[[-1.8,4.2],[-1.8,-.8],[-.2,-2.5],[-.1,-.8],[-.85,-2.5]],labels:['Promenade dans le quartier','Rencontre devant l’agence','Échange entre les voyageuses','Préparation du départ','Direction l’agence'],camera:{overview:{p:[12.5,10.4,17],t:[0,1.2,-.2]},entry:{p:[.3,2.8,6.2],t:[0,1.5,-2.9]},desk:{p:[4.7,3.2,2.9],t:[-.75,1.65,-3.8]},lounge:{p:[-7,3.4,4.5],t:[0,1.3,-.4]},actors:{p:[5.7,4.1,8.3],t:[0,1.04,.7]}}},
  home:{title:'Maison tunisienne',subtitle:'Patio familial · salon extérieur',number:'06',bounds:{minX:-5.6,maxX:5.7,minZ:-4.3,maxZ:4.65},blocked:[[-5.6,-4.2,-3.9,-.6],[-4.75,-2.2,-4.3,-3.15],[-4.45,-3.05,-2.8,-1.4],[2.85,5.55,-3.8,-1.05]],seats:[[-4.85,-2.05,Math.PI/2],[-3.55,-3.65,0]],cast:['mother','woman','hadj'],spawn:{mother:[-.8,3.7,Math.PI],woman:[.65,-2.4,0],hadj:[2.2,3.1,Math.PI],employee:[-1.5,1.5,0],youth:[3.1,2.5,Math.PI]},leads:['mother','woman'],route:[[-.8,3.7],[-.8,.2],[.65,-2.4],[.65,.2],[-2.3,1.25]],labels:['Arrivée dans le patio','Salutations en famille','Discussion du voyage','Les préparatifs de l’Omra','Un moment en famille'],camera:{overview:{p:[12.4,10.5,16.6],t:[0,1.1,-.4]},entry:{p:[0,2.6,5.1],t:[0,1.5,-3.6]},desk:{p:[6.3,3.2,2.1],t:[4.2,1.1,-2.4]},lounge:{p:[.8,3.3,3.8],t:[-3.8,1.1,-2.2]},actors:{p:[5.4,3.7,7.7],t:[0,1.1,.25]}}}
+,
+ premium:{title:'Ruelle de Sidi Bou Saïd',subtitle:'Décor Premium · pierres, jasmin et bougainvilliers',number:'07',bounds:{minX:-2.12,maxX:2.10,minZ:-6.7,maxZ:6.8},blocked:[[1.65,2.10,-2.2,2.00]],seats:[],cast:['mother','woman'],spawn:{mother:[-.55,4.3,Math.PI],woman:[.67,-.6,0],hadj:[-.9,-4.8,0],employee:[.55,5.8,Math.PI],youth:[.1,-6.1,0]},leads:['mother','woman'],route:[[-.55,4.3],[-.45,.3],[.67,-.6],[.52,.3],[-.65,-4.7]],labels:['La Hajjah traverse la ruelle','Rencontre sous les arches','Discussion autour du voyage','Les préparatifs de l’Omra','Direction la maison'],camera:{overview:{p:[.05,1.86,6.9],t:[-.10,1.73,-3.7]},entry:{p:[-.9,1.7,4.75],t:[.65,1.62,-2.7]},desk:{p:[1.26,2.25,-.1],t:[-2.44,2.4,-.8]},lounge:{p:[-.7,1.77,-5.8],t:[.12,1.66,4.45]},actors:{p:[.08,1.66,4.35],t:[0,.94,.3]}}}
 
 };
-export function buildSets(scene,agency){const groups={agency};for(let [id,builder] of Object.entries({airport,hotel,mecca,street,home})){let g=group(scene);g.name='set_'+id;builder(g);g.visible=false;groups[id]=g}return groups;}
+export function buildSets(scene,agency){const groups={agency};for(let [id,builder] of Object.entries({airport,hotel,mecca,street,home,premium:buildPremium})){let g=group(scene);g.name='set_'+id;builder(g);g.visible=false;groups[id]=g}return groups;}
